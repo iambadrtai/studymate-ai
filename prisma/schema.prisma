@@ -12,4 +12,28 @@ model User {
   email     String   @unique
   name      String?
   createdAt DateTime @default(now())
+
+  courses   Course[]
+}
+
+model Course {
+  id        String   @id @default(uuid())
+  title     String
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  documents Document[]
+}
+
+
+model Document {
+  id        String   @id @default(uuid())
+  filename  String
+  fileUrl   String
+  createdAt DateTime @default(now())
+
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 }
