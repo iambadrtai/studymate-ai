@@ -47,4 +47,15 @@ model Chapter {
 
   courseId  String
   course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  summaries Summary[]
+}
+
+
+model Summary {
+  id        String   @id @default(uuid())
+  content   String
+  createdAt DateTime @default(now())
+
+  chapterId String
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
 }
