@@ -25,6 +25,7 @@ model Course {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   documents Document[]
+  chapters Chapter[]
 }
 
 
@@ -32,6 +33,16 @@ model Document {
   id        String   @id @default(uuid())
   filename  String
   fileUrl   String
+  createdAt DateTime @default(now())
+
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+
+model Chapter {
+  id        String   @id @default(uuid())
+  title     String
   createdAt DateTime @default(now())
 
   courseId  String
