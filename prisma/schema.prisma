@@ -50,6 +50,7 @@ model Chapter {
 
   summaries Summary[]
   exercises Exercise[]
+  quizzes Quiz[]
 
 }
 
@@ -69,6 +70,17 @@ model Exercise {
   id        String   @id @default(uuid())
   question  String
   answer    String?
+  createdAt DateTime @default(now())
+
+  chapterId String
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+}
+
+
+model Quiz {
+  id        String   @id @default(uuid())
+  title     String
+  questions Json
   createdAt DateTime @default(now())
 
   chapterId String
