@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -6,14 +7,14 @@ datasource db {
   provider = "postgresql"
 }
 
-
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
   name      String?
   createdAt DateTime @default(now())
 
-  courses   Course[]
+  courses      Course[]
+  quizAttempts QuizAttempt[]
 }
 
 model Course {
@@ -25,9 +26,8 @@ model Course {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   documents Document[]
-  chapters Chapter[]
+  chapters  Chapter[]
 }
-
 
 model Document {
   id        String   @id @default(uuid())
@@ -39,22 +39,19 @@ model Document {
   course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 }
 
-
 model Chapter {
-  id        String   @id @default(uuid())
-  title     String
-  createdAt DateTime @default(now())
+  id         String      @id @default(uuid())
+  title      String
+  createdAt  DateTime    @default(now())
 
-  courseId  String
-  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId   String
+  course     Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  summaries Summary[]
-  exercises Exercise[]
-  quizzes Quiz[]
+  summaries  Summary[]
+  exercises  Exercise[]
+  quizzes    Quiz[]
   flashcards Flashcard[]
-
 }
-
 
 model Summary {
   id        String   @id @default(uuid())
@@ -64,8 +61,6 @@ model Summary {
   chapterId String
   chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
 }
-
-
 
 model Exercise {
   id        String   @id @default(uuid())
@@ -77,17 +72,17 @@ model Exercise {
   chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
 }
 
-
 model Quiz {
   id        String   @id @default(uuid())
   title     String
-  questions Json
   createdAt DateTime @default(now())
 
   chapterId String
   chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-}
 
+  questions Question[]
+  attempts  QuizAttempt[]
+}
 
 model Flashcard {
   id        String   @id @default(uuid())
@@ -97,4 +92,57 @@ model Flashcard {
 
   chapterId String
   chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+}
+
+model Question {
+  id        String   @id @default(uuid())
+  text      String
+  createdAt DateTime @default(now())
+
+  quizId    String
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  answers   Answer[]
+  userAnswers UserAnswer[]
+}
+
+model Answer {
+  id         String   @id @default(uuid())
+  text       String
+  isCorrect  Boolean  @default(false)
+
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  userAnswers UserAnswer[]
+}
+
+model QuizAttempt {
+  id        String   @id @default(uuid())
+  score     Int      @default(0)
+  startedAt DateTime @default(now())
+  finishedAt DateTime?
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  quizId    String
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  userAnswers UserAnswer[]
+}
+
+model UserAnswer {
+  id            String      @id @default(uuid())
+
+  quizAttemptId String
+  quizAttempt   QuizAttempt @relation(fields: [quizAttemptId], references: [id], onDelete: Cascade)
+
+  questionId    String
+  question      Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  answerId      String
+  answer        Answer      @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@unique([quizAttemptId, questionId])
 }
