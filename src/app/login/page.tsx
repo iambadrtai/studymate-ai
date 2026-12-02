@@ -27,7 +27,7 @@ export default function LoginPage() {
       });
 
       if (error) {
-        setErrorMessage(error.message);
+        setErrorMessage(error.message ?? "Something went wrong. Please try again.");
         return;
       }
 

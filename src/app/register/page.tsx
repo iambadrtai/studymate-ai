@@ -28,7 +28,7 @@ export default function RegisterPage() {
       });
 
       if (error) {
-        setErrorMessage(error.message);
+        setErrorMessage(error.message ?? "Something went wrong. Please try again.");
         return;
       }
 
